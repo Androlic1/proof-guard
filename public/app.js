@@ -138,7 +138,12 @@ function renderSamples() {
 }
 
 /** Load a sample. A stored real proof is old by nature, so its max age is relaxed (and restored afterwards). */
-function pickSample(key, s) {
+async function pickSample(key, s) {
+  // Generated samples carry "now" timestamps: fetch a fresh copy so they never look stale just because the page was open a while.
+  if (!s.relaxMaxAgeSeconds) {
+    const fresh = await api('/api/samples');
+    if (fresh.ok && fresh.body[key]) s = fresh.body[key];
+  }
   if (state.jsonMode) setJsonMode(false);
   const ageInput = $('#fMaxAge');
   if (s.relaxMaxAgeSeconds) {
@@ -151,7 +156,8 @@ function pickSample(key, s) {
   }
   setAttestation(s.attestation, key);
   setTrust(s.trust || 'sandbox');
-  verify();
+  // Trying a sample is a preview: it does not use up the proof, so you can click it again.
+  verify({ dry: true });
 }
 
 /* ------------------------------------------------------------------ policy form */
@@ -273,8 +279,9 @@ function applyPreset(key) {
 
 /* ------------------------------------------------------------------ verification */
 let verifying = false;
-async function verify() {
+async function verify(opts = {}) {
   if (verifying) return;
+  const dry = opts.dry === true || $('#fDry').checked;
   const text = $('#attInput').value;
   if (!text.trim()) { toast('Paste or pick an attestation first'); $('#attInput').focus(); return; }
   const p = currentPolicy();
@@ -287,7 +294,7 @@ async function verify() {
     const res = await api('/api/verify', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ attestation: parsed.value ?? text, policy: p.policy, trust: state.trust, consume: !$('#fDry').checked }),
+      body: JSON.stringify({ attestation: parsed.value ?? text, policy: p.policy, trust: state.trust, consume: !dry }),
     });
     if (!res.ok) { toast(res.body.message || `Request failed (${res.status})`); return; }
     state.report = res.body;
@@ -300,7 +307,7 @@ async function verify() {
     btn.disabled = false;
   }
 }
-$('#btnVerify').addEventListener('click', verify);
+$('#btnVerify').addEventListener('click', () => verify());
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); verify(); } });
 
 const ICON = { pass: '✓', fail: '✕', skip: '–' };
@@ -468,15 +475,10 @@ async function boot() {
   const q = new URLSearchParams(location.search);
   const wanted = q.get('sample');
   if (!state.config.strict && wanted && state.samples[wanted]) {
-    $('#fDry').checked = true;
-    pickSample(wanted, state.samples[wanted]);
-    await new Promise((r) => setTimeout(r, 400));
-    $('#fDry').checked = false;
+    await pickSample(wanted, state.samples[wanted]);
   } else if (!state.config.strict && state.samples.valid) {
     setAttestation(state.samples.valid.attestation, 'valid');
-    $('#fDry').checked = true;
-    await verify();
-    $('#fDry').checked = false;
+    await verify({ dry: true });
   }
   if (['api', 'activity'].includes(q.get('tab'))) showTab(q.get('tab'));
   updateCount();
