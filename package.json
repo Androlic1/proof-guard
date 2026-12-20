@@ -2,7 +2,7 @@
   "name": "proof-guard",
   "version": "1.0.0",
   "description": "Verification gateway for Primus zkTLS attestations: authentic signature, fresh data, allowed source, field rules and replay protection. Dashboard, CLI and middleware.",
-  "main": "src/index.js",
+  "exports": { ".": "./src/proof-guard.js", "./package.json": "./package.json" },
   "bin": {
     "proof-guard": "src/cli.js"
   },

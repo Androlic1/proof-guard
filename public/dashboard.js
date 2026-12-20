@@ -23,8 +23,16 @@ const state = { config: null, presets: {}, samples: {}, trust: 'sandbox', report
 const OPS = ['gte', 'gt', 'lte', 'lt', 'eq', 'neq', 'in', 'nin', 'exists', 'startsWith', 'endsWith', 'matches'];
 const OP_LABEL = { gte: '≥', gt: '>', lte: '≤', lt: '<', eq: '=', neq: '≠', in: 'is one of', nin: 'is none of', exists: 'exists', startsWith: 'starts with', endsWith: 'ends with', matches: 'matches /regex/' };
 
-async function api(path, options) {
-  const res = await fetch(path, options);
+const SESSION = (() => {
+  try {
+    let id = sessionStorage.getItem('pg-session');
+    if (!id) { id = crypto.randomUUID().replace(/-/g, ''); sessionStorage.setItem('pg-session', id); }
+    return id;
+  } catch { return 'anon' + Math.random().toString(36).slice(2, 12); }
+})();
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: { ...(options.headers || {}), 'x-demo-session': SESSION } });
   const body = await res.json().catch(() => ({}));
   return { status: res.status, ok: res.ok, body };
 }
@@ -390,6 +398,7 @@ async function callProtected(withProof) {
     headers['x-trust'] = state.trust;
   }
   const started = performance.now();
+  headers['x-demo-session'] = SESSION;
   const res = await fetch('/api/protected', { headers });
   const body = await res.json().catch(() => ({}));
   const ms = Math.round(performance.now() - started);

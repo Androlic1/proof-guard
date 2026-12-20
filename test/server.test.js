@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { createApp } = require('../src/server');
+const { createApp } = require('../src/http-server');
 const { proofGuard } = require('../src/guard');
 const { createVerifier } = require('../src/verifier');
 const { createMemoryStore, createFileStore } = require('../src/store');

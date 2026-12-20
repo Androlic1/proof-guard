@@ -74,32 +74,52 @@ function readJson(req) {
  */
 function createApp(options = {}) {
   const strict = Boolean(options.strict);
-  const store = options.store || createMemoryStore();
-  const history = [];
   const verifiers = { primus: createVerifier({ mode: 'primus' }), sandbox: strict ? null : createVerifier({ mode: 'sandbox' }) };
-
   const demoPolicy = options.demoPolicy || presets.github.policy;
-  const protectedStore = createMemoryStore();
-  const protectedHandlers = Object.fromEntries(
-    Object.entries(verifiers)
-      .filter(([, v]) => v)
-      .map(([k, v]) => [k, proofGuard({ policy: demoPolicy, verifier: v, store: protectedStore, onResult: (r) => record(r, 'api') })]),
-  );
 
-  function record(result, via) {
-    history.unshift({
-      at: Date.now(),
-      via,
-      id: result.id,
-      verdict: result.verdict,
-      host: result.attestation ? result.attestation.host : null,
-      failed: result.checks.filter((c) => c.status === 'fail').map((c) => c.label),
-    });
-    if (history.length > 50) history.pop();
+  // Every visitor of the dashboard gets an isolated replay memory and activity log, so several people
+  // can try the same proof at once without affecting each other. The scope comes from an opaque
+  // random id the dashboard keeps in sessionStorage; without it everything shares the "default" scope.
+  const scopes = new Map();
+  const MAX_SCOPES = 500;
+  function scopeFor(req) {
+    const raw = String(req.headers['x-demo-session'] || '');
+    const id = /^[A-Za-z0-9_-]{8,64}$/.test(raw) ? raw : 'default';
+    let s = scopes.get(id);
+    if (s) {
+      scopes.delete(id); // refresh LRU order
+      scopes.set(id, s);
+      return s;
+    }
+    if (scopes.size >= MAX_SCOPES) scopes.delete(scopes.keys().next().value);
+    const history = [];
+    const store = id === 'default' && options.store ? options.store : createMemoryStore();
+    const protectedStore = createMemoryStore();
+    const record = (result, via) => {
+      history.unshift({
+        at: Date.now(),
+        via,
+        id: result.id,
+        verdict: result.verdict,
+        host: result.attestation ? result.attestation.host : null,
+        failed: result.checks.filter((c) => c.status === 'fail').map((c) => c.label),
+      });
+      if (history.length > 50) history.pop();
+    };
+    const protectedHandlers = Object.fromEntries(
+      Object.entries(verifiers)
+        .filter(([, v]) => v)
+        .map(([k, v]) => [k, proofGuard({ policy: demoPolicy, verifier: v, store: protectedStore, onResult: (r) => record(r, 'api') })]),
+    );
+    s = { history, store, protectedStore, record, protectedHandlers };
+    scopes.set(id, s);
+    return s;
   }
+  const defaultScope = scopeFor({ headers: {} });
 
   async function api(req, res, url) {
     const route = `${req.method} ${url.pathname}`;
+    const scope = scopeFor(req);
 
     if (route === 'GET /api/config') {
       return send(res, 200, {
@@ -115,12 +135,12 @@ function createApp(options = {}) {
       if (strict) return send(res, 404, { error: 'samples_disabled', message: 'Sandbox samples are disabled in strict mode.' });
       return send(res, 200, samples());
     }
-    if (route === 'GET /api/history') return send(res, 200, { history, replayStoreSize: store.size });
+    if (route === 'GET /api/history') return send(res, 200, { history: scope.history, replayStoreSize: scope.store.size });
 
     if (route === 'DELETE /api/history') {
-      history.length = 0;
-      store.clear();
-      protectedStore.clear();
+      scope.history.length = 0;
+      scope.store.clear();
+      scope.protectedStore.clear();
       return send(res, 200, { ok: true });
     }
 
@@ -132,10 +152,10 @@ function createApp(options = {}) {
         input: body.attestation,
         policy: body.policy || {},
         verifier: verifiers[trust],
-        store,
+        store: scope.store,
         consume: body.consume !== false,
       });
-      record(result, 'dashboard');
+      scope.record(result, 'dashboard');
       return send(res, 200, { ...result, trust });
     }
 
@@ -143,7 +163,7 @@ function createApp(options = {}) {
       // A real endpoint protected by the middleware, used by the "Protected API" tab.
       const trust = req.headers['x-trust'] === 'sandbox' && !strict ? 'sandbox' : 'primus';
       if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
-      return protectedHandlers[trust](req, res, () => {
+      return scope.protectedHandlers[trust](req, res, () => {
         send(res, 200, {
           access: 'granted',
           message: 'Proof verified. This response is only visible to holders of a valid proof.',
@@ -154,7 +174,6 @@ function createApp(options = {}) {
 
     return send(res, 404, { error: 'not_found' });
   }
-
   function serveStatic(req, res, url) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method_not_allowed' });
     const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).replace(/^[/\\]+/, '');
@@ -183,7 +202,7 @@ function createApp(options = {}) {
     }
   });
 
-  return { server, store, history, strict };
+  return { server, store: defaultScope.store, history: defaultScope.history, strict };
 }
 
 function start({ port = 4317, host = '127.0.0.1', strict = false } = {}) {

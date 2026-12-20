@@ -3,7 +3,7 @@
 **A verification gateway for [Primus](https://primuslabs.xyz) zkTLS attestations.**
 A valid signature only tells you a proof is *authentic*. It does not tell you whether it is *good enough for your app*: is it fresh, from the right website, showing the right values, bound to the right wallet, and not already used? Proof Guard answers all of that in one call, explains every decision, and ships as a dashboard, a CLI and a drop-in middleware.
 
-![Proof Guard accepting a real Primus attestation](docs/img/verify-accepted.png)
+**Live demo:** https://proof-guard-swart.vercel.app  \n**Source:** https://github.com/Androlic1/proof-guard\n\n![Proof Guard accepting a real Primus attestation](docs/img/verify-accepted.png)
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@ A valid signature only tells you a proof is *authentic*. It does not tell you wh
 | **Explained verdicts** | Eight named checks, each with a human readable reason, in the UI, CLI and API. |
 | **Safe by default** | Fail-closed rules, replay protection, strict mode, no secrets in logs, hardened server. |
 | **Zero-friction** | One small dependency set, works offline for verification, `npm install` works on any machine. |
-| **63 automated tests** | Including tests on the real attestation and a mutation check that proves the tests catch broken verification. |
+| **66 automated tests** | Including tests on the real attestation and a mutation check that proves the tests catch broken verification. |
 
 ---
 
@@ -21,7 +21,7 @@ Requires **Node.js 18+**.
 
 ```bash
 npm install
-npm test            # 63 tests
+npm test            # 66 tests
 npm start           # dashboard at http://127.0.0.1:4317
 ```
 
@@ -145,7 +145,7 @@ Each app gets a free quota of proofs from Primus. Verification itself needs no c
 | `src/policy.js` | Pure, side-effect free rules engine. |
 | `src/store.js` | Replay memory (in-memory or atomic JSON file). |
 | `src/guard.js` | Express/Connect/`http` middleware. |
-| `src/server.js` | Dependency-free HTTP server and API for the dashboard. |
+| `src/http-server.js` | Dependency-free HTTP server and API for the dashboard. |
 | `src/live.js` | Live attestation through the SDK. |
 | `public/` | The dashboard (vanilla JS, no build step, no external requests). |
 

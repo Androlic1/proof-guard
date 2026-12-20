@@ -103,7 +103,7 @@ async function main(argv) {
   }
 
   if (cmd === 'serve') {
-    const { start } = require('./server');
+    const { start } = require('./http-server');
     const port = flags.port ? Number(flags.port) : 4317;
     if (!Number.isInteger(port) || port < 0 || port > 65535) throw usageError('Invalid --port');
     const app = await start({ port, host: typeof flags.host === 'string' ? flags.host : '127.0.0.1', strict: Boolean(flags.strict) });

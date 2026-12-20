@@ -77,7 +77,7 @@
     <p class="lead">Proof Guard verifies Primus zkTLS attestations and enforces your rules on them (freshness, data source, proven values, wallet binding and replay protection) and explains every decision. Dashboard, CLI and drop-in middleware.</p>
     <div class="stats">
       <div class="stat"><b>8</b><span>explained checks per proof</span></div>
-      <div class="stat"><b>63</b><span>automated tests, all passing</span></div>
+      <div class="stat"><b>66</b><span>automated tests, all passing</span></div>
       <div class="stat"><b>Real</b><span>verified against a genuine Primus attestation</span></div>
       <div class="stat"><b>3</b><span>interfaces: UI, CLI, middleware</span></div>
     </div>
@@ -189,7 +189,7 @@
     </div>
   </div>
 
-  <h3 style="margin: 6mm 0 2mm;">Test-suite Â· 63 tests</h3>
+  <h3 style="margin: 6mm 0 2mm;">Test-suite Â· 66 tests</h3>
   <table>
     <tr><th style="width:34%">Area</th><th>What is covered</th></tr>
     <tr><td>Rules engine</td><td>Every operator, wildcard hosts, freshness edge cases (old, future, no timestamp), recipient binding, fail-closed behaviour on bad regex / non-numbers</td></tr>
@@ -201,7 +201,7 @@
   </table>
   <div class="card soft" style="margin-top: 5mm;">
     <h3>Do the tests actually catch bugs?</h3>
-    <p style="margin:0;">Signature verification was deliberately broken in two different ways. The suite failed (<b>7</b> and <b>4</b> tests) each time and returned to 63 / 63 after restoring the code.</p>
+    <p style="margin:0;">Signature verification was deliberately broken in two different ways. The suite failed (<b>7</b> and <b>4</b> tests) each time and returned to 66 / 66 after restoring the code.</p>
   </div>
 
   <div class="foot"><span>Proof Guard Â· project overview</span><span>4 / 5</span></div>
@@ -238,7 +238,7 @@
   <h2>Up and running in <em>three commands</em></h2>
 <pre><span class="c"># Node.js 18+</span>
 npm install
-npm test                                  <span class="c"># 63 tests</span>
+npm test                                  <span class="c"># 66 tests</span>
 npm start                                 <span class="c"># dashboard on http://127.0.0.1:4317</span>
 
 <span class="c"># verify a proof from the command line (exit code 0 = accepted)</span>
@@ -247,7 +247,7 @@ proof-guard verify proof.json --policy examples/policies/github-reputation.json
 <span class="c"># create a LIVE attestation through the Primus network</span>
 npm run attest -- --config examples/github-user.request.json --out proof.json</pre>
 
-  <h3 style="margin: 6mm 0 2mm;">A practical finding along the way</h3>
+  <h3 style="margin: 6mm 0 2mm;">Links</h3><p style="margin:0 0 3mm;"><b>Live demo:</b> <a href="https://proof-guard-swart.vercel.app">https://proof-guard-swart.vercel.app</a> &nbsp;·&nbsp; <b>Source:</b> <a href="https://github.com/Androlic1/proof-guard">https://github.com/Androlic1/proof-guard</a></p><h3 style="margin: 4mm 0 2mm;">A practical finding along the way</h3>
   <p class="mut" style="margin:0;">The Primus SDK compiles an optional native module during install, which fails on machines without Python and a C++ toolchain. Proof Guard only needs the pure-JavaScript verification, so it ships an <code>.npmrc</code> that skips install scripts and installs cleanly anywhere. The Developer Hub also displayed an app secret with a dropped leading zero (odd number of hex digits) that the SDK rejects; the live-attestation helper repairs it automatically.</p>
 
   <div class="foot"><span>Proof Guard Â· project overview</span><span>5 / 5</span></div>
