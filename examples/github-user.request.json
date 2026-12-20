@@ -1,0 +1,12 @@
+﻿{
+  "request": {
+    "url": "https://api.github.com/users/octocat",
+    "method": "GET",
+    "header": { "User-Agent": "proof-guard" }
+  },
+  "resolves": [
+    { "keyName": "login", "parsePath": "$.login" },
+    { "keyName": "followers", "parsePath": "$.followers" }
+  ],
+  "mode": "proxytls"
+}

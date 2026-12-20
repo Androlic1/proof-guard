@@ -1,0 +1,6 @@
+.env
+node_modules/
+.tools/
+*.log
+.server.*
+data/

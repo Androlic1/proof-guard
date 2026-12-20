@@ -1,0 +1,10 @@
+{
+  "name": "Wallet-bound proof",
+  "maxAgeSeconds": 600,
+  "allowedHosts": ["*.example.com"],
+  "recipient": "0x1111111111111111111111111111111111111111",
+  "requiredFields": [
+    { "key": "tier", "op": "in", "value": ["gold", "platinum"] },
+    { "key": "country", "op": "nin", "value": ["XX"] }
+  ]
+}

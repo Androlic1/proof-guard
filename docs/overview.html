@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Proof Guard · Project overview</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  :root { --o: #ff6a1a; --o2: #ffa24d; --ink: #14141b; --mut: #5d5d6e; --line: #e7e7ee; --bg: #fff; --soft: #faf7f4; --ok: #17a673; --bad: #e5384f; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.2pt/1.5 'Segoe UI', 'Inter', system-ui, sans-serif; color: var(--ink); background: #fff; }
+  .page { width: 210mm; height: 297mm; padding: 17mm 17mm 14mm; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
+  h2 { font-size: 20pt; margin-bottom: 4mm; }
+  h2 em { font-style: normal; color: var(--o); }
+  h3 { font-size: 11.5pt; margin-bottom: 1.5mm; }
+  p { margin: 0 0 3mm; }
+  .mut { color: var(--mut); }
+  .kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--o); margin-bottom: 2.5mm; }
+  .foot { margin-top: auto; padding-top: 4mm; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: var(--mut); font-size: 8.5pt; }
+
+  /* cover */
+  .cover { background: #0b0b11; color: #f4f4f8; padding: 0; }
+  .cover .glow { position: absolute; border-radius: 50%; filter: blur(70px); }
+  .cover .g1 { width: 150mm; height: 150mm; left: -50mm; top: -50mm; background: radial-gradient(circle, rgba(255,106,26,.75), transparent 70%); }
+  .cover .g2 { width: 120mm; height: 120mm; right: -40mm; bottom: -30mm; background: radial-gradient(circle, rgba(109,76,255,.45), transparent 70%); }
+  .cover-in { position: relative; padding: 22mm 20mm 16mm; display: flex; flex-direction: column; height: 100%; }
+  .brand { display: flex; align-items: center; gap: 4mm; }
+  .brand svg { width: 13mm; height: 13mm; }
+  .brand b { font-size: 15pt; } .brand span { display: block; color: #a9a9bb; font-size: 9pt; }
+  .cover h1 { font-size: 40pt; line-height: 1.04; margin: 38mm 0 6mm; max-width: 165mm; }
+  .cover h1 em { font-style: normal; background: linear-gradient(135deg,#ffb347,#ff6a1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cover .lead { font-size: 13pt; color: #c8c8d6; max-width: 150mm; line-height: 1.5; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: auto; }
+  .stat { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); border-radius: 4mm; padding: 5mm 4mm; }
+  .stat b { display: block; font-size: 22pt; line-height: 1; background: linear-gradient(135deg,#ffb347,#ff6a1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat span { display: block; margin-top: 2mm; font-size: 8.8pt; color: #c3c3d2; }
+  .cover .meta { margin-top: 7mm; color: #8c8ca0; font-size: 8.8pt; display: flex; justify-content: space-between; }
+
+  /* content */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  .card { border: 1px solid var(--line); border-radius: 3.5mm; padding: 5mm; background: #fff; }
+  .card.soft { background: var(--soft); }
+  .card.bad h3 { color: var(--bad); } .card.good h3 { color: var(--ok); }
+  ul { margin: 0; padding-left: 4.5mm; } li { margin-bottom: 1.4mm; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 5mm 0 2mm; }
+  .step { border: 1px solid var(--line); border-radius: 3mm; padding: 3.2mm 3mm; background: #fff; position: relative; }
+  .step i { font-style: normal; display: inline-grid; place-items: center; width: 6mm; height: 6mm; border-radius: 50%; background: linear-gradient(135deg,#ffb347,#ff6a1a); color: #fff; font-weight: 800; font-size: 8.5pt; margin-bottom: 1.5mm; }
+  .step b { display: block; font-size: 9.6pt; } .step span { display: block; color: var(--mut); font-size: 8.4pt; line-height: 1.35; margin-top: .6mm; }
+  .step.hl { border-color: var(--o); background: #fff6ef; }
+  .shot { border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; box-shadow: 0 3mm 8mm rgba(20,20,40,.10); }
+  .shot img { display: block; width: 100%; }
+  .cap { font-size: 8.6pt; color: var(--mut); margin-top: 1.6mm; }
+  .cap b { color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th, td { text-align: left; padding: 1.7mm 2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: var(--mut); }
+  code, pre { font-family: 'Cascadia Code', Consolas, monospace; }
+  code { background: #f2f0ed; padding: .2mm 1.2mm; border-radius: 1mm; font-size: 8.8pt; }
+  pre { margin: 0; background: #14141b; color: #ececf4; border-radius: 3mm; padding: 4mm 4.5mm; font-size: 8.2pt; line-height: 1.5; white-space: pre-wrap; }
+  pre .k { color: #ffa24d; } pre .s { color: #8fe0b4; } pre .c { color: #7c7c92; }
+  .ok { color: var(--ok); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================== 1 · COVER -->
+<section class="page cover">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="cover-in">
+    <div class="brand">
+      <svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#1a1a23"/><path d="M32 9 15 15.5V30c0 11 7.2 19.4 17 23 9.8-3.6 17-12 17-23V15.5L32 9Z" fill="url(#g)"/><path d="m24 31 6 6 11-12" fill="none" stroke="#1a1a23" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>Proof Guard</b><span>for Primus zkTLS</span></div>
+    </div>
+    <h1>A proof is only useful if you can <em>trust it enough to act on it.</em></h1>
+    <p class="lead">Proof Guard verifies Primus zkTLS attestations and enforces your rules on them (freshness, data source, proven values, wallet binding and replay protection) and explains every decision. Dashboard, CLI and drop-in middleware.</p>
+    <div class="stats">
+      <div class="stat"><b>8</b><span>explained checks per proof</span></div>
+      <div class="stat"><b>62</b><span>automated tests, all passing</span></div>
+      <div class="stat"><b>Real</b><span>verified against a genuine Primus attestation</span></div>
+      <div class="stat"><b>3</b><span>interfaces: UI, CLI, middleware</span></div>
+    </div>
+    <div class="meta"><span>Project overview</span><span>Node.js · MIT licensed · works offline for verification</span></div>
+  </div>
+</section>
+
+<!-- ===================================================== 2 · PROBLEM / SOLUTION -->
+<section class="page">
+  <div class="kicker">The problem</div>
+  <h2>Authentic is not the same as <em>acceptable</em></h2>
+  <p class="mut">zkTLS lets a user prove a fact about their data on any website without revealing the data itself. The attestation comes back signed. But an application that only checks the signature will still accept:</p>
+  <div class="two" style="margin: 3mm 0 6mm;">
+    <div class="card bad">
+      <h3>What goes wrong with signature-only checks</h3>
+      <ul>
+        <li>A genuine proof from last month, replayed today</li>
+        <li>A genuine proof of the <i>wrong website</i> or endpoint</li>
+        <li>A genuine proof that shows a value below your threshold</li>
+        <li>A proof bound to someone else's wallet</li>
+        <li>The same proof submitted twice to claim twice</li>
+      </ul>
+    </div>
+    <div class="card good">
+      <h3>What Proof Guard adds</h3>
+      <ul>
+        <li>One call that turns a proof <b>plus a policy</b> into a verdict</li>
+        <li>A named, human readable reason for every check</li>
+        <li>Fail-closed rules: when in doubt, reject</li>
+        <li>Replay memory that never burns a rejected proof</li>
+        <li>The same engine behind the UI, the CLI and an API middleware</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="kicker">How it works</div>
+  <h2>One pipeline, <em>eight checks</em></h2>
+  <div class="flow">
+    <div class="step"><i>1</i><b>Well formed</b><span>All SDK fields present with correct types.</span></div>
+    <div class="step hl"><i>2</i><b>Signature</b><span>Signer recovered from the signed digest must be the Primus attestor. SDK and own check must agree.</span></div>
+    <div class="step"><i>3</i><b>Attestor</b><span>Optional extra allow-list.</span></div>
+    <div class="step"><i>4</i><b>Fresh</b><span>Within max age, not from the future.</span></div>
+    <div class="step"><i>5</i><b>Source</b><span>HTTPS, host, method, path.</span></div>
+    <div class="step"><i>6</i><b>Wallet</b><span>Recipient equals the expected address.</span></div>
+    <div class="step"><i>7</i><b>Rules</b><span>e.g. <code>followers ≥ 100</code> on the proven fields.</span></div>
+    <div class="step hl"><i>8</i><b>Replay</b><span>Consumed only if everything else passed.</span></div>
+  </div>
+
+  <h3 style="margin-top: 5mm;">A policy is plain JSON</h3>
+<pre>{
+  <span class="k">"maxAgeSeconds"</span>: 300,
+  <span class="k">"allowedHosts"</span>: [<span class="s">"api.github.com"</span>],
+  <span class="k">"pathPrefixes"</span>: [<span class="s">"/users/"</span>],
+  <span class="k">"requiredFields"</span>: [
+    { <span class="k">"key"</span>: <span class="s">"followers"</span>, <span class="k">"op"</span>: <span class="s">"gte"</span>, <span class="k">"value"</span>: 100 }
+  ],
+  <span class="k">"replayProtection"</span>: true
+}</pre>
+
+  <h3 style="margin-top: 5mm;">Drop-in middleware</h3>
+<pre>app.post(<span class="s">'/claim'</span>, proofGuard({ policy }), (req, res) =&gt; res.json({ welcome: req.proof.fields.login }));
+<span class="c">// 401  no or forged proof     403  authentic but rejected by policy (with the failing checks)</span></pre>
+
+  <div class="foot"><span>Proof Guard · project overview</span><span>2 / 5</span></div>
+</section>
+
+<!-- ===================================================== 3 · SCREENS -->
+<section class="page">
+  <div class="kicker">The dashboard</div>
+  <h2>Every verdict, <em>explained</em></h2>
+  <p class="mut">Pick a scenario or paste a proof, choose a policy, press verify. The verdict card lists each check with the reason it passed or failed.</p>
+
+  <div class="shot"><img src="img/verify-accepted.png" alt="Dashboard accepting a real Primus attestation" /></div>
+  <div class="cap"><b>Accepted.</b> A genuine attestation signed by the Primus network (GitHub profile data) verified with the production attestor, passing every active check.</div>
+
+  <div style="height: 5mm;"></div>
+  <div class="shot"><img src="img/verify-tampered.png" alt="Dashboard rejecting tampered data" style="margin-top:-0mm;" /></div>
+  <div class="cap"><b>Rejected.</b> The follower count was edited after signing. The recovered signer no longer matches the attestor, and the edited numbers are shown as <i>claimed, not verified</i>.</div>
+
+  <div class="foot"><span>Proof Guard · project overview</span><span>3 / 5</span></div>
+</section>
+
+<!-- ===================================================== 4 · EVIDENCE / TESTS -->
+<section class="page">
+  <div class="kicker">Evidence</div>
+  <h2>Tested on a <em>real proof</em>, not only on mocks</h2>
+  <p class="mut">A genuine attestation was created through the Primus network and is verified, offline, by the test-suite using the production verifier. The proof carries no credentials.</p>
+
+  <div class="two">
+    <div class="card soft">
+      <h3>The real attestation</h3>
+      <table>
+        <tr><th>Source</th><td><code>GET api.github.com/users/octocat</code></td></tr>
+        <tr><th>Revealed</th><td><code>login</code>, <code>followers</code></td></tr>
+        <tr><th>Signed by</th><td><code>0x5Ed3…C14d</code> (Primus attestor)</td></tr>
+        <tr><th>Mode</th><td>proxytls</td></tr>
+        <tr><th>Result</th><td class="ok">accepted by the production verifier</td></tr>
+      </table>
+    </div>
+    <div class="card soft">
+      <h3>What the tests prove on it</h3>
+      <ul>
+        <li>Signature verifies with the real attestor</li>
+        <li>SDK check and our check agree</li>
+        <li>Changing the data, login, url, timestamp or recipient breaks it</li>
+        <li>The sandbox key is <b>not</b> accepted as the real attestor</li>
+        <li>Policy, freshness and replay work on real data</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin: 6mm 0 2mm;">Test-suite · 62 tests</h3>
+  <table>
+    <tr><th style="width:34%">Area</th><th>What is covered</th></tr>
+    <tr><td>Rules engine</td><td>Every operator, wildcard hosts, freshness edge cases (old, future, no timestamp), recipient binding, fail-closed behaviour on bad regex / non-numbers</td></tr>
+    <tr><td>Verification</td><td>Tampering with each signed field, malformed signatures never throw, attestor override</td></tr>
+    <tr><td>Pipeline &amp; replay</td><td>Accept / reject, rejected proofs do not burn their id, dry-run, expiry, persistent file store, corrupted store</td></tr>
+    <tr><td>Server &amp; middleware</td><td>Strict mode, 401 vs 403, base64 input, body limit, path traversal attempts, security headers, history reset</td></tr>
+    <tr><td>CLI</td><td>Exit codes 0 / 1 / 2, JSON output, replay database between runs</td></tr>
+    <tr><td>Real proof</td><td>Ten tests on the genuine Primus attestation (above)</td></tr>
+  </table>
+  <div class="card soft" style="margin-top: 5mm;">
+    <h3>Do the tests actually catch bugs?</h3>
+    <p style="margin:0;">Signature verification was deliberately broken in two different ways. The suite failed (<b>7</b> and <b>4</b> tests) each time and returned to 62 / 62 after restoring the code.</p>
+  </div>
+
+  <div class="foot"><span>Proof Guard · project overview</span><span>4 / 5</span></div>
+</section>
+
+<!-- ===================================================== 5 · SECURITY / USE -->
+<section class="page">
+  <div class="kicker">Production readiness</div>
+  <h2>Secure by default, <em>honest about limits</em></h2>
+
+  <div class="two">
+    <div class="card">
+      <h3>Security</h3>
+      <ul>
+        <li><b>Strict mode</b> removes the public demo key entirely</li>
+        <li>Fail-closed rules and a single trusted-attestor anchor</li>
+        <li>Binds to localhost, 256 KB body limit, strict CSP, no CORS</li>
+        <li>Untrusted proof content is rendered as plain text only</li>
+        <li>Credentials stay in a git-ignored <code>.env</code> and are scrubbed from errors</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Known limitations</h3>
+      <ul>
+        <li>Replay memory is per process unless a shared store is supplied</li>
+        <li>Timestamps are as reported by the attestor</li>
+        <li><code>attestors</code> is not part of the signed digest, so that allow-list is defence in depth</li>
+        <li>On-chain verification is out of scope</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="kicker" style="margin-top: 7mm;">Try it</div>
+  <h2>Up and running in <em>three commands</em></h2>
+<pre><span class="c"># Node.js 18+</span>
+npm install
+npm test                                  <span class="c"># 62 tests</span>
+npm start                                 <span class="c"># dashboard on http://127.0.0.1:4317</span>
+
+<span class="c"># verify a proof from the command line (exit code 0 = accepted)</span>
+proof-guard verify proof.json --policy examples/policies/github-reputation.json
+
+<span class="c"># create a LIVE attestation through the Primus network</span>
+npm run attest -- --config examples/github-user.request.json --out proof.json</pre>
+
+  <h3 style="margin: 6mm 0 2mm;">A practical finding along the way</h3>
+  <p class="mut" style="margin:0;">The Primus SDK compiles an optional native module during install, which fails on machines without Python and a C++ toolchain. Proof Guard only needs the pure-JavaScript verification, so it ships an <code>.npmrc</code> that skips install scripts and installs cleanly anywhere. The Developer Hub also displayed an app secret with a dropped leading zero (odd number of hex digits) that the SDK rejects; the live-attestation helper repairs it automatically.</p>
+
+  <div class="foot"><span>Proof Guard · project overview</span><span>5 / 5</span></div>
+</section>
+
+</body>
+</html>

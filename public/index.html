@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proof Guard · zkTLS verification gateway</title>
+  <meta name="description" content="Verify Primus zkTLS attestations and enforce policies: signature, freshness, data source, field rules and replay protection." />
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Proof Guard home">
+      <img src="/logo.svg" alt="" width="34" height="34" />
+      <span class="brand-text"><strong>Proof Guard</strong><small>zkTLS verification gateway</small></span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="verify">Verify</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="api">Protected API</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="activity">Activity <span class="count" id="activityCount">0</span></button>
+    </nav>
+    <div class="mode" id="modePill" title="Which attestor this server trusts"><span class="dot"></span><span id="modeText">connecting…</span></div>
+  </header>
+
+  <main>
+    <!-- ============================== VERIFY ============================== -->
+    <section class="view active" id="view-verify">
+      <div class="intro">
+        <h1>Is this proof <em>really</em> good enough?</h1>
+        <p>Paste a Primus zkTLS attestation, choose a policy, and get an explained verdict in milliseconds: authentic signature, fresh data, allowed source, rules on the proven fields, and no replays.</p>
+      </div>
+
+      <div class="layout">
+        <div class="col">
+          <!-- 1. Attestation -->
+          <article class="card" id="cardAtt">
+            <header class="card-head"><span class="step">1</span><div><h2>Attestation</h2><p>The proof you received from a user or service.</p></div>
+              <div class="seg" id="trustSeg" role="group" aria-label="Trusted attestor"><button class="seg-btn" id="trustPrimus" type="button" title="The real Primus attestor">Primus</button><button class="seg-btn active" id="trustSandbox" type="button">Sandbox</button></div>
+            </header>
+            <div class="chips" id="sampleChips" aria-label="Try a scenario"></div>
+            <div class="drop" id="drop">
+              <textarea id="attInput" spellcheck="false" placeholder='Paste attestation JSON (or base64), or drop a .json file here…' aria-label="Attestation JSON"></textarea>
+              <div class="drop-foot"><span id="attState" class="state muted">Waiting for input</span><span class="spacer"></span><button class="link" id="btnFormat" type="button">Format</button><button class="link" id="btnClearAtt" type="button">Clear</button></div>
+            </div>
+          </article>
+
+          <!-- 2. Policy -->
+          <article class="card" id="cardPolicy">
+            <header class="card-head"><span class="step">2</span><div><h2>Policy</h2><p>Your rules for accepting a proof.</p></div>
+              <div class="seg" role="group" aria-label="Policy editor mode"><button class="seg-btn active" id="modeForm" type="button">Form</button><button class="seg-btn" id="modeJson" type="button">JSON</button></div>
+            </header>
+            <div class="presets" id="presetCards"></div>
+
+            <div id="policyForm" class="form">
+              <div class="row two">
+                <label class="field"><span>Max age <i>seconds</i></span><input id="fMaxAge" type="number" min="0" inputmode="numeric" placeholder="300" /></label>
+                <label class="field"><span>Bound wallet <i>optional</i></span><input id="fRecipient" type="text" spellcheck="false" placeholder="0x…" /></label>
+              </div>
+              <label class="field"><span>Allowed hosts <i>comma separated, wildcards ok</i></span><input id="fHosts" type="text" spellcheck="false" placeholder="api.github.com, *.example.com" /></label>
+              <div class="row two">
+                <label class="field"><span>Allowed methods</span><input id="fMethods" type="text" spellcheck="false" placeholder="GET" /></label>
+                <label class="field"><span>Path prefixes</span><input id="fPaths" type="text" spellcheck="false" placeholder="/users/" /></label>
+              </div>
+              <div class="rules">
+                <div class="rules-head"><span>Rules on proven fields</span><button class="link" id="btnAddRule" type="button">+ Add rule</button></div>
+                <div id="ruleList"></div>
+              </div>
+              <div class="toggles">
+                <label class="switch"><input type="checkbox" id="fHttps" checked /><span class="slider"></span><b>Require HTTPS</b></label>
+                <label class="switch"><input type="checkbox" id="fReplay" checked /><span class="slider"></span><b>Replay protection</b></label>
+              </div>
+            </div>
+            <div id="policyJsonWrap" class="hidden">
+              <textarea id="policyJson" class="mono" spellcheck="false" aria-label="Policy JSON"></textarea>
+              <div class="drop-foot"><span id="policyState" class="state muted"></span></div>
+            </div>
+          </article>
+
+          <div class="actions">
+            <button class="btn primary" id="btnVerify" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6Z" fill="currentColor"/></svg>Verify proof<kbd>Ctrl ↵</kbd></button>
+            <label class="switch compact" title="Do not mark the proof as used when it passes"><input type="checkbox" id="fDry" /><span class="slider"></span><b>Dry run</b></label>
+          </div>
+        </div>
+
+        <!-- 3. Verdict -->
+        <aside class="col sticky">
+          <article class="card verdict idle" id="cardVerdict" aria-live="polite">
+            <header class="card-head"><span class="step">3</span><div><h2>Verdict</h2><p>Every check, explained.</p></div></header>
+            <div class="empty" id="verdictEmpty">
+              <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M32 6 10 14v15c0 14 9.4 24.6 22 29 12.6-4.4 22-15 22-29V14L32 6Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m22 32 7 7 13-14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <p>Pick a scenario or paste a proof, then press <b>Verify proof</b>.</p>
+            </div>
+            <div id="verdictBody" class="hidden">
+              <div class="verdict-top">
+                <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="arc" id="ringArc" cx="60" cy="60" r="52"/></svg><span class="ring-icon" id="ringIcon"></span></div>
+                <div><h3 id="verdictTitle"></h3><p id="verdictSub"></p><div class="meta" id="verdictMeta"></div></div>
+              </div>
+              <ol class="checks" id="checks"></ol>
+              <div class="data hidden" id="dataBlock">
+                <h4 id="dataTitle">Proven data</h4>
+                <dl id="dataList"></dl>
+                <details><summary>Request details</summary><dl id="reqList"></dl></details>
+              </div>
+              <div class="report-actions"><button class="btn ghost" id="btnCopy" type="button">Copy report</button><button class="btn ghost" id="btnDownload" type="button">Download JSON</button></div>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== PROTECTED API ============================== -->
+    <section class="view" id="view-api">
+      <div class="intro"><h1>Protect any endpoint with a <em>proof</em></h1><p>The same engine ships as one line of middleware. This page calls a real endpoint on this server, <code>/api/protected</code>, using the attestation and the trust mode you chose on the Verify tab.</p></div>
+      <div class="layout">
+        <div class="col">
+          <article class="card">
+            <header class="card-head"><span class="step">▶</span><div><h2>Try it live</h2><p>Sends the current attestation in the <code>X-Primus-Attestation</code> header.</p></div></header>
+            <div class="policy-note"><b>Endpoint policy</b><pre id="demoPolicy" class="code small"></pre></div>
+            <div class="actions left"><button class="btn primary" id="btnCall" type="button">Call /api/protected</button><button class="btn ghost" id="btnCallNone" type="button">Call without proof</button></div>
+            <div class="resp hidden" id="resp"><div class="resp-head"><span class="status" id="respStatus"></span><span class="muted" id="respTime"></span></div><pre class="code" id="respBody"></pre></div>
+          </article>
+        </div>
+        <div class="col">
+          <article class="card">
+            <header class="card-head"><span class="step">&lt;/&gt;</span><div><h2>Use it in your app</h2><p>No dependencies on the web framework.</p></div></header>
+            <div class="seg wide" role="group"><button class="seg-btn active" data-snip="express" type="button">Express</button><button class="seg-btn" data-snip="curl" type="button">curl</button><button class="seg-btn" data-snip="cli" type="button">CLI</button></div>
+            <pre class="code" id="snippet"></pre>
+            <button class="btn ghost" id="btnCopySnippet" type="button">Copy snippet</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ACTIVITY ============================== -->
+    <section class="view" id="view-activity">
+      <div class="intro"><h1>Recent <em>activity</em></h1><p>Every verification this server performed, including blocked replays. Proofs are identified by a short hash; their contents are never stored here.</p></div>
+      <article class="card wide">
+        <header class="card-head"><div><h2>Verifications</h2><p id="activitySub">Nothing yet.</p></div><button class="btn ghost small" id="btnClearHistory" type="button">Reset history &amp; replay memory</button></header>
+        <div id="activityList" class="activity"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot"><span>Proof Guard</span><span class="sep">·</span><span id="footAttestor" class="mono"></span><span class="sep">·</span><a href="https://docs.primuslabs.xyz" target="_blank" rel="noopener noreferrer">Primus docs</a></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

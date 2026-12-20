@@ -1,0 +1,13 @@
+{
+  "name": "GitHub reputation gate",
+  "maxAgeSeconds": 300,
+  "requireHttps": true,
+  "allowedHosts": ["api.github.com"],
+  "allowedMethods": ["GET"],
+  "pathPrefixes": ["/users/"],
+  "requiredFields": [
+    { "key": "login", "op": "exists" },
+    { "key": "followers", "op": "gte", "value": 100 }
+  ],
+  "replayProtection": true
+}
