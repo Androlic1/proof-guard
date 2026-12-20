@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Proof Guard · Project overview</title>
+<title>Proof Guard Â· Project overview</title>
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
@@ -65,7 +65,7 @@
 </head>
 <body>
 
-<!-- ===================================================== 1 · COVER -->
+<!-- ===================================================== 1 Â· COVER -->
 <section class="page cover">
   <div class="glow g1"></div><div class="glow g2"></div>
   <div class="cover-in">
@@ -77,15 +77,15 @@
     <p class="lead">Proof Guard verifies Primus zkTLS attestations and enforces your rules on them (freshness, data source, proven values, wallet binding and replay protection) and explains every decision. Dashboard, CLI and drop-in middleware.</p>
     <div class="stats">
       <div class="stat"><b>8</b><span>explained checks per proof</span></div>
-      <div class="stat"><b>62</b><span>automated tests, all passing</span></div>
+      <div class="stat"><b>63</b><span>automated tests, all passing</span></div>
       <div class="stat"><b>Real</b><span>verified against a genuine Primus attestation</span></div>
       <div class="stat"><b>3</b><span>interfaces: UI, CLI, middleware</span></div>
     </div>
-    <div class="meta"><span>Project overview</span><span>Node.js · MIT licensed · works offline for verification</span></div>
+    <div class="meta"><span>Project overview</span><span>Node.js Â· MIT licensed Â· works offline for verification</span></div>
   </div>
 </section>
 
-<!-- ===================================================== 2 · PROBLEM / SOLUTION -->
+<!-- ===================================================== 2 Â· PROBLEM / SOLUTION -->
 <section class="page">
   <div class="kicker">The problem</div>
   <h2>Authentic is not the same as <em>acceptable</em></h2>
@@ -122,7 +122,7 @@
     <div class="step"><i>4</i><b>Fresh</b><span>Within max age, not from the future.</span></div>
     <div class="step"><i>5</i><b>Source</b><span>HTTPS, host, method, path.</span></div>
     <div class="step"><i>6</i><b>Wallet</b><span>Recipient equals the expected address.</span></div>
-    <div class="step"><i>7</i><b>Rules</b><span>e.g. <code>followers ≥ 100</code> on the proven fields.</span></div>
+    <div class="step"><i>7</i><b>Rules</b><span>e.g. <code>followers â‰¥ 100</code> on the proven fields.</span></div>
     <div class="step hl"><i>8</i><b>Replay</b><span>Consumed only if everything else passed.</span></div>
   </div>
 
@@ -141,10 +141,10 @@
 <pre>app.post(<span class="s">'/claim'</span>, proofGuard({ policy }), (req, res) =&gt; res.json({ welcome: req.proof.fields.login }));
 <span class="c">// 401  no or forged proof     403  authentic but rejected by policy (with the failing checks)</span></pre>
 
-  <div class="foot"><span>Proof Guard · project overview</span><span>2 / 5</span></div>
+  <div class="foot"><span>Proof Guard Â· project overview</span><span>2 / 5</span></div>
 </section>
 
-<!-- ===================================================== 3 · SCREENS -->
+<!-- ===================================================== 3 Â· SCREENS -->
 <section class="page">
   <div class="kicker">The dashboard</div>
   <h2>Every verdict, <em>explained</em></h2>
@@ -157,10 +157,10 @@
   <div class="shot"><img src="img/verify-tampered.png" alt="Dashboard rejecting tampered data" style="margin-top:-0mm;" /></div>
   <div class="cap"><b>Rejected.</b> The follower count was edited after signing. The recovered signer no longer matches the attestor, and the edited numbers are shown as <i>claimed, not verified</i>.</div>
 
-  <div class="foot"><span>Proof Guard · project overview</span><span>3 / 5</span></div>
+  <div class="foot"><span>Proof Guard Â· project overview</span><span>3 / 5</span></div>
 </section>
 
-<!-- ===================================================== 4 · EVIDENCE / TESTS -->
+<!-- ===================================================== 4 Â· EVIDENCE / TESTS -->
 <section class="page">
   <div class="kicker">Evidence</div>
   <h2>Tested on a <em>real proof</em>, not only on mocks</h2>
@@ -172,7 +172,7 @@
       <table>
         <tr><th>Source</th><td><code>GET api.github.com/users/octocat</code></td></tr>
         <tr><th>Revealed</th><td><code>login</code>, <code>followers</code></td></tr>
-        <tr><th>Signed by</th><td><code>0x5Ed3…C14d</code> (Primus attestor)</td></tr>
+        <tr><th>Signed by</th><td><code>0x5Ed3â€¦C14d</code> (Primus attestor)</td></tr>
         <tr><th>Mode</th><td>proxytls</td></tr>
         <tr><th>Result</th><td class="ok">accepted by the production verifier</td></tr>
       </table>
@@ -189,7 +189,7 @@
     </div>
   </div>
 
-  <h3 style="margin: 6mm 0 2mm;">Test-suite · 62 tests</h3>
+  <h3 style="margin: 6mm 0 2mm;">Test-suite Â· 63 tests</h3>
   <table>
     <tr><th style="width:34%">Area</th><th>What is covered</th></tr>
     <tr><td>Rules engine</td><td>Every operator, wildcard hosts, freshness edge cases (old, future, no timestamp), recipient binding, fail-closed behaviour on bad regex / non-numbers</td></tr>
@@ -201,13 +201,13 @@
   </table>
   <div class="card soft" style="margin-top: 5mm;">
     <h3>Do the tests actually catch bugs?</h3>
-    <p style="margin:0;">Signature verification was deliberately broken in two different ways. The suite failed (<b>7</b> and <b>4</b> tests) each time and returned to 62 / 62 after restoring the code.</p>
+    <p style="margin:0;">Signature verification was deliberately broken in two different ways. The suite failed (<b>7</b> and <b>4</b> tests) each time and returned to 63 / 63 after restoring the code.</p>
   </div>
 
-  <div class="foot"><span>Proof Guard · project overview</span><span>4 / 5</span></div>
+  <div class="foot"><span>Proof Guard Â· project overview</span><span>4 / 5</span></div>
 </section>
 
-<!-- ===================================================== 5 · SECURITY / USE -->
+<!-- ===================================================== 5 Â· SECURITY / USE -->
 <section class="page">
   <div class="kicker">Production readiness</div>
   <h2>Secure by default, <em>honest about limits</em></h2>
@@ -238,7 +238,7 @@
   <h2>Up and running in <em>three commands</em></h2>
 <pre><span class="c"># Node.js 18+</span>
 npm install
-npm test                                  <span class="c"># 62 tests</span>
+npm test                                  <span class="c"># 63 tests</span>
 npm start                                 <span class="c"># dashboard on http://127.0.0.1:4317</span>
 
 <span class="c"># verify a proof from the command line (exit code 0 = accepted)</span>
@@ -250,7 +250,7 @@ npm run attest -- --config examples/github-user.request.json --out proof.json</p
   <h3 style="margin: 6mm 0 2mm;">A practical finding along the way</h3>
   <p class="mut" style="margin:0;">The Primus SDK compiles an optional native module during install, which fails on machines without Python and a C++ toolchain. Proof Guard only needs the pure-JavaScript verification, so it ships an <code>.npmrc</code> that skips install scripts and installs cleanly anywhere. The Developer Hub also displayed an app secret with a dropped leading zero (odd number of hex digits) that the SDK rejects; the live-attestation helper repairs it automatically.</p>
 
-  <div class="foot"><span>Proof Guard · project overview</span><span>5 / 5</span></div>
+  <div class="foot"><span>Proof Guard Â· project overview</span><span>5 / 5</span></div>
 </section>
 
 </body>

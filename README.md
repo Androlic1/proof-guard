@@ -7,11 +7,11 @@ A valid signature only tells you a proof is *authentic*. It does not tell you wh
 
 | | |
 |---|---|
-| **Real, not mocked** | Verified against a genuine attestation produced through the Primus network and signed by the production attestor (`0x5Ed3…C14d`). See [Evidence](#evidence). |
+| **Real, not mocked** | Verified against a genuine attestation produced through the Primus network and signed by the production attestor (`0x5Ed3â€¦C14d`). See [Evidence](#evidence). |
 | **Explained verdicts** | Eight named checks, each with a human readable reason, in the UI, CLI and API. |
 | **Safe by default** | Fail-closed rules, replay protection, strict mode, no secrets in logs, hardened server. |
 | **Zero-friction** | One small dependency set, works offline for verification, `npm install` works on any machine. |
-| **62 automated tests** | Including tests on the real attestation and a mutation check that proves the tests catch broken verification. |
+| **63 automated tests** | Including tests on the real attestation and a mutation check that proves the tests catch broken verification. |
 
 ---
 
@@ -21,7 +21,7 @@ Requires **Node.js 18+**.
 
 ```bash
 npm install
-npm test            # 62 tests
+npm test            # 63 tests
 npm start           # dashboard at http://127.0.0.1:4317
 ```
 
@@ -129,12 +129,12 @@ Each app gets a free quota of proofs from Primus. Verification itself needs no c
 ## Architecture
 
 ```
-            ┌────────────── Proof Guard ──────────────┐
- attestation│ parse → shape → signature → attestor →  │ verdict + 8 explained checks
- ──────────►│ freshness → source → wallet → fields →  │──────────────────────────────►
-   policy   │ replay (consume only if all passed)     │   dashboard · CLI · middleware
-            └──────────────┬──────────────────────────┘
-                           │
+            â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Proof Guard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+ attestationâ”‚ parse â†’ shape â†’ signature â†’ attestor â†’  â”‚ verdict + 8 explained checks
+ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–ºâ”‚ freshness â†’ source â†’ wallet â†’ fields â†’  â”‚â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º
+   policy   â”‚ replay (consume only if all passed)     â”‚   dashboard Â· CLI Â· middleware
+            â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                           â”‚
                Primus SDK (encodeAttestation, verifyAttestation, attestor address)
 ```
 
