@@ -160,7 +160,8 @@ Each app gets a free quota of proofs from Primus. Verification itself needs no c
 
 ## Known limitations
 
-* Replay memory is per process unless you use a shared store.
+* Replay memory is per process unless you use a shared store. The public demo keeps a separate memory per visitor.
+* `npm audit` reports advisories in transitive dependencies of the Primus SDK and ethers v5 (for example the `ws` WebSocket library). Proof Guard never opens a WebSocket or an RPC connection, it only recovers signatures offline, so those code paths are not reachable here.
 * Timestamps are those reported by the attestor; use `maxAgeSeconds` accordingly.
 * Targets the attestation format of the Primus core SDK. Live proofs were tested with `proxytls`; `mpctls` produces the same structure but was not exercised here. On-chain verification is out of scope.
 * The Developer Hub showed an app secret with an odd number of hex digits (a dropped leading zero) which the SDK rejects; `src/live.js` restores it automatically.
